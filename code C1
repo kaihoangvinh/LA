@@ -1,0 +1,16 @@
+import numpy as np
+x, s, r = 0.065, 2731, 1951
+def T_matrix(n, z):
+    M = np.array([[0.0, 1.0], [-1.0, 2.0 * z]], dtype=np.float64)
+    v = np.array([1.0, z], dtype=np.float64)
+    return float((np.linalg.matrix_power(M, n) @ v)[0])
+def T_trig(n, z):
+    return float(np.cos(n * np.arccos(z)))
+print(f"x={x}, s={s}, r={r}, rs={s*r}")
+for name, n in (("T_s", s), ("T_r", r), ("T_rs", s * r)):
+    a, b = T_matrix(n, x), T_trig(n, x)
+    print(f"{name:5s} matrix={a:.16f} trig={b:.16f} |diff|={abs(a-b):.3e}")
+Ts, Tr = T_matrix(s, x), T_matrix(r, x)
+KR, KS = T_matrix(s, Tr), T_matrix(r, Ts)
+print(f"Shared values: Rahasa={KR:.12f}, Siri={KS:.12f}")
+print(f"Direct T_rs(x)={T_matrix(s*r, x):.12f}")
